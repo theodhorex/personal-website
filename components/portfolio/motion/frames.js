@@ -1,5 +1,42 @@
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
+const wheelScale = 0.9;
+let wheelRemainder = 0;
+
+function paceWheel(event) {
+  const mode = event.deltaMode;
+  const { deltaX, deltaY } = event;
+  if (
+    !event.cancelable ||
+    event.defaultPrevented ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    mode !== WheelEvent.DOM_DELTA_PIXEL ||
+    Math.abs(deltaY) <= Math.abs(deltaX) ||
+    document.documentElement.classList.contains("scroll-locked")
+  ) {
+    wheelRemainder = 0;
+    return;
+  }
+
+  event.preventDefault();
+  // Retain fractions from high-resolution wheels and trackpads.
+  const distance = deltaY * wheelScale + wheelRemainder;
+  const pixels = Math.trunc(distance);
+  wheelRemainder = distance - pixels;
+  if (pixels) window.scrollBy({ top: pixels, behavior: "instant" });
+}
+
+function updateWheelPacing() {
+  wheelRemainder = 0;
+  if (reduced.matches) window.removeEventListener("wheel", paceWheel);
+  else window.addEventListener("wheel", paceWheel, { passive: false });
+}
+
+reduced.addEventListener("change", updateWheelPacing);
+updateWheelPacing();
+
 export const pointer = {
   x: innerWidth / 2,
   y: innerHeight / 2,
