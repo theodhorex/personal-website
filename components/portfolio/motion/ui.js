@@ -174,7 +174,7 @@ function bindNavigation(projects, closeMenu) {
         baseHash = priorHash;
         baseY = initial ? null : scrollY;
         if (!initial) {
-          opener ||= document.querySelector('.project-card[href="' + hash + '"]');
+          opener ||= document.querySelector('#work a[href="' + hash + '"]');
         }
       }
       setScrollLocked(true);

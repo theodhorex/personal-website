@@ -1,10 +1,27 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
 import { profile, projects } from "@/components/portfolio/content";
 import { footerLettering, footerSlogan } from "@/components/portfolio/footer-lettering";
 import { PortfolioMotion } from "@/components/portfolio/portfolio-motion";
 
+function ClearGateArtwork() {
+  return (
+    <span className="cleargate-artwork">
+      <span className="cleargate-name">ClearGate</span>
+      <span className="cleargate-flow">
+        <span>Payment request</span>
+        <span aria-hidden="true">→</span>
+        <span>Spending policy</span>
+        <span aria-hidden="true">→</span>
+        <span>Settlement</span>
+      </span>
+    </span>
+  );
+}
+
 export default function Home() {
+  const featured = projects.filter((project) => project.featured);
+  const more = projects.filter((project) => !project.featured);
+
   return (
     <>
       <div id="portfolio-loader" data-phase="loading">
@@ -66,19 +83,56 @@ export default function Home() {
             </p>
           </div>
         </section>
-        <section id="work" className="works" aria-label="Selected projects">
+        <section id="work" className="works" aria-labelledby="selected-projects">
+          <h2 id="selected-projects" className="work-heading">Selected Projects</h2>
           <div id="project-grid" className="project-grid">
-            {projects.map((project) => (
-              <a className="project-card" href={`#work/${project.slug}`} key={project.slug} aria-label={`${project.name}, ${project.field}, ${project.year}`}>
-                <span className="cover" style={{ "--ratio": project.ratio } as CSSProperties}>
-                  <Image className="cover-image" src={project.cover} fill sizes="(min-width: 1024px) 55vw, (min-width: 580px) 50vw, 92vw" alt="" />
-                  <Image className="cover-alt" src={project.alternate} fill sizes="(min-width: 1024px) 55vw, (min-width: 580px) 50vw, 92vw" alt="" />
-                  <span className="tag">{project.field}</span>
-                </span>
-                <div className="caption"><h3>{project.name}</h3><p>{project.year}</p></div>
-              </a>
-            ))}
+            {featured.map((project, index) => {
+              const sizes = index === 0 || index === featured.length - 1
+                ? "(min-width: 1024px) 66vw, 95vw"
+                : "(min-width: 640px) 50vw, 95vw";
+
+              return (
+                <a className="project-card" href={`#work/${project.slug}`} key={project.slug} aria-label={`${project.name}, ${project.field}, ${project.year}`}>
+                  <span className="cover">
+                    {project.artwork ? (
+                      <>
+                        <Image className="cover-image" src={project.artwork.cover} fill sizes={sizes} alt="" />
+                        <Image className="cover-alt" src={project.artwork.alternate} fill sizes={sizes} alt="" />
+                      </>
+                    ) : project.slug === "cleargate" && (
+                      <ClearGateArtwork />
+                    )}
+                    <span className="tag">{project.field}</span>
+                  </span>
+                  <div className="caption">
+                    <div>
+                      <h3>{project.name}</h3>
+                      {project.status && <span className="project-status">{project.status}</span>}
+                    </div>
+                    <p>{project.year}</p>
+                  </div>
+                </a>
+              );
+            })}
           </div>
+          <section className="more-work" aria-labelledby="more-projects">
+            <h2 id="more-projects" className="work-heading">More Projects</h2>
+            <ul className="project-index">
+              {more.map((project) => (
+                <li key={project.slug}>
+                  <a className="project-index-link" href={`#work/${project.slug}`}>
+                    <span>
+                      <strong>{project.name}</strong>
+                      <span className="project-index-meta">
+                        {project.field}{project.status && ` · ${project.status}`}
+                      </span>
+                    </span>
+                    <span className="project-index-year">{project.year} <span aria-hidden="true">→</span></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         </section>
         <section id="journey" className="journey" aria-label="How I build">
           <div className="journey-pin">
@@ -141,19 +195,27 @@ export default function Home() {
           {projects.map((project) => (
             <article className="case" key={project.slug} hidden>
               <h2 id={`title-${project.slug}`} tabIndex={-1}>{project.name}</h2>
-              <p className="case-meta">{project.field}</p>
+              <p className="case-meta">{project.field}{project.status && ` · ${project.status}`}</p>
               <div className="case-content">
                 <div className="case-text">
                   <p className="case-year">{project.year}</p>
                   <h3>{project.title}</h3>
                   <p>{project.body}</p>
-                  <div className="project-links">
-                    {project.demo && <a className="hit" href={project.demo}>Visit project ↗</a>}
-                    <a className="hit" href={project.repository}>GitHub source ↗</a>
-                  </div>
+                  {(project.demo || project.repository) && (
+                    <div className="project-links">
+                      {project.demo && <a className="hit" href={project.demo}>Visit project ↗</a>}
+                      {project.repository && <a className="hit" href={project.repository}>GitHub source ↗</a>}
+                    </div>
+                  )}
                 </div>
-                <Image src={project.cover} width={1280} height={800} sizes="(min-width: 980px) 832px, 90vw" alt={`${project.name} project artwork`} />
-                <Image src={project.alternate} width={1280} height={800} sizes="(min-width: 980px) 832px, 90vw" alt={`${project.name} project overview`} />
+                {project.artwork ? (
+                  <>
+                    <Image src={project.artwork.cover} width={project.artwork.width} height={project.artwork.height} sizes="(min-width: 980px) 832px, 90vw" alt={project.artwork.alt} />
+                    <Image src={project.artwork.alternate} width={project.artwork.alternateWidth ?? project.artwork.width} height={project.artwork.alternateHeight ?? project.artwork.height} sizes="(min-width: 980px) 832px, 90vw" alt={project.artwork.alternateAlt} />
+                  </>
+                ) : project.slug === "cleargate" && (
+                  <ClearGateArtwork />
+                )}
               </div>
             </article>
           ))}
