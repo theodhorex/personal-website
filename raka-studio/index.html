@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#beddf1" />
+    <meta
+      name="description"
+      content="Portofolio desain dan teknologi Raka Studio."
+    />
+    <link rel="icon" href="./assets/favicon.svg?inline" type="image/svg+xml" />
+    <title>Raka Studio — Desain & Teknologi</title>
+    <style>
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: grid;
+        place-items: center;
+        background: #eeede8;
+        color: #090909;
+        pointer-events: none;
+      }
+      #boot i {
+        width: 140px;
+        height: 6px;
+        background: #b4b3ae;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      #boot b {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: currentColor;
+        border-radius: 3px;
+        transform-origin: left;
+        animation: load-in 1.5s cubic-bezier(0.18, 0.82, 0.2, 1) both;
+      }
+      @keyframes load-in {
+        from {
+          transform: scaleX(0.025);
+        }
+        to {
+          transform: scaleX(0.94);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot {
+          display: none;
+        }
+      }
+    </style>
+    <noscript
+      ><style>
+        #boot {
+          display: none;
+        }
+      </style></noscript
+    >
+  </head>
+  <body>
+    <noscript
+      ><p>
+        Aktifkan JavaScript untuk menjelajahi galeri dan patung interaktif Raka
+        Studio.
+      </p></noscript
+    >
+    <div id="boot" aria-hidden="true">
+      <i><b></b></i>
+    </div>
+    <div id="stage" aria-hidden="true"></div>
+    <div class="gridframe" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+      <div class="gridrow"><b></b><b></b><b></b><b></b></div>
+      <div class="gridrow"><b></b><b></b><b></b><b></b></div>
+    </div>
+    <a class="skip" href="#karya">Langsung ke karya</a>
+    <header class="topbar">
+      <a
+        class="brand hit"
+        href="#awal"
+        aria-label="Raka Studio, kembali ke awal"
+        ><span data-decode>RAKA.DESIGN</span></a
+      >
+      <button
+        class="menu-toggle hit"
+        aria-controls="navigation"
+        aria-expanded="false"
+        aria-label="Buka menu"
+      >
+        <i></i><i></i>
+      </button>
+      <nav id="navigation" class="nav" aria-label="Navigasi utama">
+        <a class="hit mobile-home" href="#awal">Home</a>
+        <a class="hit" href="#karya"><span data-decode>Work</span></a
+        ><a class="hit" href="#kontak"><span data-decode>Contact</span></a>
+        <button class="hit" id="theme" type="button">Tema[A]</button
+        ><button class="hit" id="sound" type="button" aria-pressed="false">
+          Sound[−]
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section id="awal" class="hero" aria-labelledby="headline">
+        <div class="hero-info">
+          <p class="discipline">
+            <span data-decode>Design &amp;</span><br /><span data-decode
+              >Engineering</span
+            >
+          </p>
+          <p class="motto" data-decode>
+            From a sketchbook in Jakarta to the browser.
+          </p>
+          <p class="bio" data-decode>
+            I’m Raka, a designer and developer working with type, motion and code in Jakarta. In the studio I build digital tools for collecting and sharing visual ideas.
+          </p>
+        </div>
+        <div
+          class="sculpture"
+          tabindex="0"
+          role="group"
+          aria-label="Tulisan kaca hello. Geser atau gunakan panah kiri dan kanan untuk memutar."
+        ></div>
+        <button
+          class="turn"
+          type="button"
+          title="Putar tulisan kaca"
+          aria-label="Putar tulisan kaca"
+        ></button>
+        <h1 id="headline">
+          <span data-decode>I put</span><span data-decode>type &amp; form</span
+          ><span data-decode>into motion</span>
+        </h1>
+      </section>
+      <section id="profil" class="profile" aria-label="Profil studio">
+        <figure class="portrait">
+          <img
+            src="./assets/portrait.webp"
+            width="620"
+            height="620"
+            alt="Potret studi dengan pencahayaan dramatis"
+          />
+          <svg
+            class="signature"
+            aria-hidden="true"
+            viewBox="0 0 215 100"
+            fill="none"
+          >
+            <path
+              pathLength="1"
+              d="M10 81C29 57 57 23 70 10C56 37 37 69 27 84M27 58C38 35 69 12 85 18C99 32 55 47 39 50C59 44 65 78 79 68L88 57C92 50 100 44 107 45C96 43 84 57 90 62C97 65 106 48 108 45C98 67 106 70 123 44C140 18 146 10 147 13C146 29 125 52 116 64C128 50 138 40 140 45C141 52 128 53 128 54C130 63 137 63 148 50C157 41 165 38 170 38C161 35 149 48 149 54C153 62 165 43 168 39C160 60 171 56 198 34"
+            />
+          </svg>
+        </figure>
+        <div class="profile-copy">
+          <h2 data-decode>
+            Saya merancang identitas yang bisa bergerak, berbunyi, dan diajak
+            bermain.
+          </h2>
+          <p>
+            Di studio ini saya membuat <a href="#karya/sela">Sela</a>, merancang
+            <a href="#karya/bidang">Bidang Grotesk</a>, dan bereksperimen dengan
+            gerak lewat <a href="#karya/lintas">Lintas</a>.
+          </p>
+        </div>
+      </section>
+      <section id="karya" class="works" aria-label="Karya pilihan">
+        <div id="project-grid" class="project-grid"></div>
+      </section>
+      <section
+        id="gagasan"
+        class="journey"
+        aria-label="Eksperimen gerak studio"
+      >
+        <div class="journey-pin">
+          <canvas id="tunnel" aria-hidden="true"></canvas>
+          <h2 class="journey-title" aria-live="off"></h2>
+          <div class="notes">
+            <span>Ruang untuk bentuk baru.</span
+            ><span>Merancang dengan rasa.</span><span>Kode menjadi medium.</span
+            ><span>Gerak memberi makna.</span>
+          </div>
+        </div>
+      </section>
+      <footer id="kontak" class="contact">
+        <div class="footer-sculpture" aria-hidden="true"></div>
+        <h2>
+          <span data-decode>Got</span><span data-decode>a brief?</span
+          ><span data-decode>Tell me</span><span data-decode>about it.</span>
+        </h2>
+        <div class="contact-links">
+          <a class="email hit" href="mailto:raka@example.com"
+            >raka@example.com</a
+          >
+          <div>
+            <button class="copy hit">Salin email</button
+            ><a class="hit" href="#karya">Karya</a
+            ><a class="hit" href="#awal">Ke atas ↑</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+    <div class="statusbar">
+      <span class="localtime"
+        ><span id="place">GMT+7 JKT </span><time id="clock">--:--</time> <span lang="id">WIB</span></span
+      ><span class="copyright" hidden>Raka (c) 2026</span><span class="coordinates" aria-hidden="true">0000 X 0000 Y</span
+      ><a
+        class="globe-link"
+        href="#awal"
+        title="Kembali ke atas"
+        aria-label="Kembali ke atas"
+        ><span class="globe" aria-hidden="true"></span
+      ></a>
+    </div>
+    <div
+      class="scroll-meter"
+      role="slider"
+      aria-label="Posisi halaman"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      tabindex="0"
+    >
+      <i></i>
+    </div>
+    <dialog id="project" aria-labelledby="project-title" data-lenis-prevent>
+      <div class="dialog-inner">
+        <article class="case"></article>
+        <nav class="case-links" aria-label="Navigasi proyek">
+          <button class="close hit" type="button">← Back</button>
+          <a class="next-project hit" href="#karya"></a>
+        </nav>
+      </div>
+    </dialog>
+    <p class="sr-only" aria-live="polite" id="announce"></p>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

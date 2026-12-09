@@ -1,0 +1,134 @@
+.cover > .cover-alt,
+.cover > .matrix-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cover > .cover-alt,
+.cover > .matrix-image {
+  opacity: 0;
+}
+.project-card:focus-visible .cover-alt {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .project-card:hover .cover-alt {
+    opacity: 1;
+  }
+}
+.cover.matrix-ready > .cover-alt {
+  opacity: 0;
+}
+.cover.matrix-ready > .matrix-image {
+  opacity: 1;
+}
+.journey-pin {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+.journey-pin.expanded {
+  color: white;
+}
+.journey-title {
+  position: relative;
+  width: 100%;
+  padding: 0 16px;
+  text-align: center;
+  line-height: 1;
+  pointer-events: none;
+}
+.journey-title > span {
+  display: block;
+}
+.journey-title > span > span {
+  animation: chapter-letter 230ms linear both;
+}
+@keyframes chapter-letter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.journey .notes {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  padding: 96px 56px;
+  opacity: 1;
+  align-items: start;
+}
+.journey .notes[hidden],
+.journey-title[hidden] {
+  display: none;
+}
+.journey .notes > span {
+  position: static;
+  width: min(100%, 12em);
+  padding: 8px;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: balance;
+  animation: chapter-letter 340ms ease both;
+}
+.journey .notes > span:nth-child(1) {
+  grid-area: 2 / 7 / 3 / span 4;
+}
+.journey .notes > span:nth-child(2) {
+  grid-area: 3 / 9 / 4 / span 4;
+}
+.journey .notes > span:nth-child(3) {
+  grid-area: 4 / 2 / 5 / span 4;
+}
+.journey .notes > span:nth-child(4) {
+  grid-area: 5 / 4 / 6 / span 4;
+}
+html.in-journey {
+  --hud: #f8faff;
+  --grid-opacity: 0.8;
+}
+html.in-journey .gridframe {
+  color: rgba(185, 190, 213, 0.15);
+}
+html.in-journey .gridrow b::before,
+html.in-journey .gridrow b::after {
+  background: #e2e7f8;
+}
+@media (max-width: 1023px) {
+  .journey .notes {
+    padding: 72px 16px;
+  }
+  .journey .notes > span {
+    font-size: 5.6vw;
+  }
+  .journey .notes > span:nth-child(odd) {
+    grid-column: 1 / span 8;
+  }
+  .journey .notes > span:nth-child(even) {
+    grid-column: 5 / span 8;
+  }
+  .journey h2 {
+    font-size: 7.2vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey.journey {
+    height: 82svh;
+  }
+  .journey .journey-pin {
+    position: relative;
+    height: 100%;
+  }
+  .journey-title > span > span,
+  .journey .notes > span {
+    animation: none;
+  }
+  .cover .matrix-image {
+    display: none;
+  }
+}

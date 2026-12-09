@@ -1,0 +1,101 @@
+.clipboard-buffer {
+  position: fixed;
+  left: -100vw;
+  top: 0;
+}
+#project {
+  z-index: 6;
+  background: #fbfaf4;
+}
+:root[data-theme="dark"] #project {
+  background: var(--paper);
+}
+body:has(#project[open]) :is(main, .scroll-meter, .skip),
+body:has(.topbar.menu-open) #project {
+  visibility: hidden;
+}
+body:has(#project[open]) :is(.topbar, .statusbar) {
+  color: var(--ink);
+}
+#project .dialog-inner {
+  width: min(832px, calc(100% - 2 * var(--pad)));
+  margin-inline: auto;
+  padding: clamp(112px, 20.2vh, 192px) 0 112px;
+}
+#project .case h2 {
+  margin: 0;
+  font: 700 clamp(36px, 5vw, 48px)/1.06 var(--sans);
+  font-variation-settings: "wdth" 120, "wght" 700;
+  letter-spacing: -.04em;
+}
+#project .case h2:focus {
+  outline: none;
+}
+#project .case-meta {
+  margin: 12px 0 0;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--rule);
+  font: 400 16px/1.6 var(--sans);
+  text-transform: none;
+}
+#project .case-text {
+  margin: 24px 0 32px;
+  font: 400 16px/26px var(--sans);
+}
+#project .case-text :is(h3, p) {
+  font: inherit;
+  margin: 0;
+}
+#project .case-text .case-year {
+  margin-bottom: 20px;
+  color: var(--muted);
+}
+#project .case-text h3 {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+#project .case-text p + p {
+  margin-top: 12px;
+}
+#project .case-content img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin: 0;
+}
+#project .case-content img + img {
+  margin-top: 24px;
+}
+#project .case-links {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 40px;
+  padding-block: 16px;
+  border-top: 1px solid var(--rule);
+  font: 14px/1.5 var(--pixel);
+  text-transform: uppercase;
+}
+#project .next-project {
+  margin: 0;
+  font: inherit;
+  text-align: right;
+}
+@media (max-width: 700px) {
+  #project .dialog-inner {
+    width: calc(100% - 48px);
+    padding-block: 112px 88px;
+  }
+  #project .case-links {
+    font-size: 12px;
+  }
+}
+@media (max-width: 1023px) {
+  .menu-open .brand,
+  .menu-open .menu-toggle {
+    position: relative;
+    z-index: 1;
+  }
+}

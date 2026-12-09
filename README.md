@@ -1,28 +1,20 @@
-# Theodhore — Personal Website
+# Theo — Personal Website
 
-Personal portfolio: a full-stack web developer with Web3 as one of my areas of expertise. Built as an interactive scroll-driven story (Hero, Journey, Projects, Contact) with a dark theme.
+Portfolio of Theodhore Riyanto, a full-stack web developer in Yogyakarta, Indonesia.
 
-**Live:** https://theodhorex.vercel.app
-
-## Tech Stack
-
-Next.js (App Router) · React · Tailwind CSS · Framer Motion · Sanity (optional) · Bun
-
-## Getting Started
+## Run locally
 
 ```bash
-git clone https://github.com/theodhorex/personal-website.git
-cd personal-website
-bun install
-bun dev   # http://localhost:3000
+bun install --frozen-lockfile
+bun run dev --hostname 127.0.0.1 --port 3000
 ```
 
-Keyboard navigation: `Space` / `→` / `↓` to go to the next section, `←` / `↑` to go back.
+Open [the local preview](http://127.0.0.1:3000/). For a production build, run `bun run build` and then `bun run start`.
 
-## Sanity (optional)
+The home page is rendered by the Next.js App Router. Three.js draws the glass lettering and fluid background after load. The site uses a canvas and CSS fallback when WebGL is unavailable. Lenis controls the scroll animation.
 
-Without any setup, the site uses local data. To use the CMS: copy `.env.example` to `.env.local`, fill in `NEXT_PUBLIC_SANITY_PROJECT_ID`, then open `/studio`.
+Edit profile and project copy in `components/portfolio/content.ts` and the home page in `app/(portfolio)/page.tsx`. The new homepage reads local data. The previous Next.js homepage remains available at `/archive`, with optional Sanity configuration as documented in `.env.example`. The earlier Vite source is kept in `raka-studio/` for reference.
 
-## Contact
+The project illustrations in `public/theo/projects` use original layouts and, where available, images from the public project repositories. The profile image comes from Theo’s GitHub account. Font licenses are in `public/theo`.
 
-[@theodhorex](https://github.com/theodhorex) · theodhore.dev@gmail.com
+[GitHub](https://github.com/theodhorex) · [X](https://x.com/0xnoxxs) · [Email](mailto:theodhore.dev@gmail.com)

@@ -1,0 +1,65 @@
+html.webgl-stage #stage {
+  z-index: 0;
+}
+html.webgl-stage body > main {
+  position: relative;
+  z-index: 1;
+}
+html.no-stage .sculpture {
+  background: none;
+}
+html.no-stage .has-letter-wake {
+  filter: url("#letter-wake");
+}
+html.no-stage .sculpture::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/theo/halo.webp) center / contain no-repeat;
+  transform: translateY(var(--glass-float, 0px)) perspective(1000px) rotateY(var(--glass-rotation, 0rad));
+}
+.footer-sculpture > svg {
+  display: none;
+}
+html.no-stage .footer-sculpture > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: translateY(var(--glass-float, 0px)) perspective(1000px) rotateX(var(--glass-rotation, 0rad));
+}
+html.no-stage .turn {
+  display: block;
+  filter: drop-shadow(1px 3px 2px rgb(19 31 58 / 0.35));
+}
+html.no-stage .turn::after {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.58 -0.42 1.14 0.88'%3E%3Cpath d='M-0.19 0.02 Q0.03 -0.26 0.36 -0.34 Q0.27 -0.25 0.21 -0.19 Q0.35 -0.22 0.48 -0.21 Q0.32 -0.13 0.24 -0.07 Q0.32 -0.06 0.39 -0.02 Q0.28 0.01 0.23 0.06 Q0.06 0.09 -0.12 0.23 Z' fill='%23f16660'/%3E%3Cpath d='M-0.16 0.04 Q0.0 -0.13 0.17 -0.18 Q0.07 -0.09 0.01 -0.04 Q0.11 -0.05 0.19 -0.01 Q0.05 0.06 -0.11 0.21 Z' fill='%23ffcb47'/%3E%3Cpath d='M-0.25 -0.09 L-0.18 0.01 L-0.01 0.01 L-0.06 0.14 L-0.03 0.32 L-0.19 0.28 L-0.33 0.35 L-0.34 0.20 L-0.46 0.10 L-0.31 0.04 Z' fill='%23ffd554' stroke='%23f59d1a' stroke-width='0.036' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+html[data-theme="dark"].no-stage :is(.hero, .contact) {
+  background-color: #08104c;
+  background-blend-mode: multiply;
+}
+html.no-stage :is(.hero, .contact) {
+  isolation: isolate;
+}
+.fallback-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-theme="dark"].no-stage .sculpture::before,
+html[data-theme="dark"].no-stage .footer-sculpture > svg {
+  filter: saturate(1.75) brightness(0.81) hue-rotate(12deg);
+}
+
+/* Position the interactive target together with its mesh. */
+@media (min-width: 1024px) {
+  .hero .sculpture { left: 49.7%; top: 49%; }
+  .hero .turn { width: 9.1vw; max-width: 174px; right: 8.35%; top: 67.4%; }
+}
