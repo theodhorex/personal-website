@@ -940,9 +940,6 @@ body:has(dialog[open]) {
   .bio {
     letter-spacing: normal;
   }
-  .journey {
-    height: 800svh;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
