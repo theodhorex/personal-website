@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { profile } from "@/components/portfolio/content";
+import "lenis/dist/lenis.css";
 import "@/components/portfolio/motion/style.css";
 import "@/components/portfolio/motion/stage.css";
 import "@/components/portfolio/motion/paper.css";

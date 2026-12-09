@@ -1,81 +1,40 @@
-export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+import Lenis from "lenis";
 
-const wheelNotchMin = 40;
-const linePixels = 32;
-const precisionGestureMs = 160;
-// Match the old portfolio's 14% easing per frame at 60 Hz.
-const wheelEasing = -60 * Math.log(1 - 0.14);
-const root = document.documentElement;
-let wheelTarget = null;
-let wheelPosition = 0;
-let precisionUntil = 0;
+export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let scrollEngine;
+
+function configureScroll() {
+  scrollEngine?.destroy();
+  scrollEngine = undefined;
+  if (reduced.matches) return;
+
+  scrollEngine = new Lenis({
+    duration: 1.2,
+    smoothWheel: true,
+    syncTouch: false,
+    prevent: (node) => node.matches("dialog, textarea, select, input, [contenteditable], [data-native-scroll]"),
+    virtualScroll: ({ event }) => !event.defaultPrevented && !event.metaKey && !event.shiftKey,
+  });
+  if (document.documentElement.classList.contains("scroll-locked")) scrollEngine.stop();
+}
+
+export function setScrollLocked(locked) {
+  document.documentElement.classList.toggle("scroll-locked", locked);
+  if (locked) scrollEngine?.stop();
+  else scrollEngine?.start();
+}
 
 function cancelWheel() {
-  wheelTarget = null;
+  if (scrollEngine?.isScrolling === "smooth") {
+    scrollEngine.scrollTo(scrollY, { immediate: true });
+  }
 }
 
-function paceWheel(event) {
-  const mode = event.deltaMode;
-  const { deltaX, deltaY } = event;
-  const precision = mode === WheelEvent.DOM_DELTA_PIXEL && (
-    Math.abs(deltaY) < wheelNotchMin || !Number.isInteger(deltaY) || deltaX !== 0
-  );
-  if (precision) precisionUntil = event.timeStamp + precisionGestureMs;
-  if (
-    !event.cancelable ||
-    event.defaultPrevented ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.shiftKey ||
-    mode === WheelEvent.DOM_DELTA_PAGE ||
-    (mode === WheelEvent.DOM_DELTA_PIXEL && event.timeStamp < precisionUntil) ||
-    Math.abs(deltaY) <= Math.abs(deltaX) ||
-    root.classList.contains("scroll-locked") ||
-    (event.target instanceof Element &&
-      event.target.closest("dialog, textarea, select, input, [contenteditable], [data-native-scroll]"))
-  ) {
-    cancelWheel();
-    return;
-  }
-
-  event.preventDefault();
-  const distance = mode === WheelEvent.DOM_DELTA_LINE ? deltaY * linePixels : deltaY;
-  if (wheelTarget === null || distance * (wheelTarget - wheelPosition) < 0) {
-    wheelTarget = wheelPosition = scrollY;
-  }
-  const max = Math.max(0, root.scrollHeight - innerHeight);
-  wheelTarget = Math.max(0, Math.min(max, wheelTarget + distance));
-}
-
-function advanceWheel(dt) {
-  if (wheelTarget === null) return;
-  if (root.classList.contains("scroll-locked")) {
-    cancelWheel();
-    return;
-  }
-
-  const remaining = wheelTarget - wheelPosition;
-  if (Math.abs(remaining) < 0.5) {
-    wheelPosition = wheelTarget;
-    cancelWheel();
-  } else {
-    wheelPosition += remaining * (1 - Math.exp(-dt * wheelEasing));
-  }
-  window.scrollTo({ top: wheelPosition, behavior: "instant" });
-}
-
-function updateWheelPacing() {
-  cancelWheel();
-  precisionUntil = 0;
-  if (reduced.matches) window.removeEventListener("wheel", paceWheel);
-  else window.addEventListener("wheel", paceWheel, { passive: false });
-}
-
-reduced.addEventListener("change", updateWheelPacing);
-for (const event of ["pointerdown", "touchstart", "keydown", "hashchange", "popstate", "resize", "blur"]) {
+reduced.addEventListener("change", configureScroll);
+for (const event of ["pointerdown", "keydown", "hashchange", "popstate", "resize", "blur"]) {
   window.addEventListener(event, cancelWheel, { passive: true });
 }
-updateWheelPacing();
+configureScroll();
 
 export const pointer = {
   x: innerWidth / 2,
@@ -120,7 +79,7 @@ function tick(now) {
   frameId = 0;
   if (document.hidden) return;
   const dt = Math.min(0.08, Math.max(0.001, (now - previous) / 1000));
-  advanceWheel(dt);
+  scrollEngine?.raf(now);
   const y = scrollY;
   const target = reduced.matches
     ? 0

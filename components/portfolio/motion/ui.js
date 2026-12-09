@@ -1,13 +1,9 @@
-import { onFrame, reduced } from "./frames.js";
+import { onFrame, reduced, setScrollLocked } from "./frames.js";
 import { wipe } from "./feedback.js";
 
 const find = (selector) => document.querySelector(selector);
 const focusWithoutScroll = (node) => node?.focus({ preventScroll: true });
 const projectHash = (project) => "#work/" + project.slug;
-
-function setScrollLocked(locked) {
-  document.documentElement.classList.toggle("scroll-locked", locked);
-}
 
 function bindTheme() {
   const button = find("#theme");
