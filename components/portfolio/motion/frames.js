@@ -1,9 +1,14 @@
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-const wheelScale = 0.9;
 const wheelNotchMin = 40;
+const linePixels = 32;
+const precisionGestureMs = 160;
+// Match the old portfolio's 14% easing per frame at 60 Hz.
+const wheelEasing = -60 * Math.log(1 - 0.14);
 const root = document.documentElement;
 let wheelTarget = null;
+let wheelPosition = 0;
+let precisionUntil = 0;
 
 function cancelWheel() {
   wheelTarget = null;
@@ -12,43 +17,64 @@ function cancelWheel() {
 function paceWheel(event) {
   const mode = event.deltaMode;
   const { deltaX, deltaY } = event;
+  const precision = mode === WheelEvent.DOM_DELTA_PIXEL && (
+    Math.abs(deltaY) < wheelNotchMin || !Number.isInteger(deltaY) || deltaX !== 0
+  );
+  if (precision) precisionUntil = event.timeStamp + precisionGestureMs;
   if (
     !event.cancelable ||
     event.defaultPrevented ||
     event.ctrlKey ||
     event.metaKey ||
     event.shiftKey ||
-    mode !== WheelEvent.DOM_DELTA_PIXEL ||
-    Math.abs(deltaY) < wheelNotchMin ||
+    mode === WheelEvent.DOM_DELTA_PAGE ||
+    (mode === WheelEvent.DOM_DELTA_PIXEL && event.timeStamp < precisionUntil) ||
     Math.abs(deltaY) <= Math.abs(deltaX) ||
-    root.classList.contains("scroll-locked")
+    root.classList.contains("scroll-locked") ||
+    (event.target instanceof Element &&
+      event.target.closest("dialog, textarea, select, input, [contenteditable], [data-native-scroll]"))
   ) {
     cancelWheel();
     return;
   }
 
   event.preventDefault();
-  const y = scrollY;
-  const pending = wheelTarget ?? y;
-  const start = deltaY * (pending - y) < 0 ? y : pending;
+  const distance = mode === WheelEvent.DOM_DELTA_LINE ? deltaY * linePixels : deltaY;
+  if (wheelTarget === null || distance * (wheelTarget - wheelPosition) < 0) {
+    wheelTarget = wheelPosition = scrollY;
+  }
   const max = Math.max(0, root.scrollHeight - innerHeight);
-  wheelTarget = Math.max(0, Math.min(max, start + deltaY * wheelScale));
-  window.scrollTo({ top: wheelTarget, behavior: "smooth" });
+  wheelTarget = Math.max(0, Math.min(max, wheelTarget + distance));
+}
+
+function advanceWheel(dt) {
+  if (wheelTarget === null) return;
+  if (root.classList.contains("scroll-locked")) {
+    cancelWheel();
+    return;
+  }
+
+  const remaining = wheelTarget - wheelPosition;
+  if (Math.abs(remaining) < 0.5) {
+    wheelPosition = wheelTarget;
+    cancelWheel();
+  } else {
+    wheelPosition += remaining * (1 - Math.exp(-dt * wheelEasing));
+  }
+  window.scrollTo({ top: wheelPosition, behavior: "instant" });
 }
 
 function updateWheelPacing() {
-  if (reduced.matches && wheelTarget !== null) {
-    window.scrollTo({ top: scrollY, behavior: "instant" });
-  }
   cancelWheel();
+  precisionUntil = 0;
   if (reduced.matches) window.removeEventListener("wheel", paceWheel);
   else window.addEventListener("wheel", paceWheel, { passive: false });
 }
 
 reduced.addEventListener("change", updateWheelPacing);
-document.addEventListener("scrollend", cancelWheel);
-window.addEventListener("pointerdown", cancelWheel, { passive: true });
-window.addEventListener("keydown", cancelWheel, { passive: true });
+for (const event of ["pointerdown", "touchstart", "keydown", "hashchange", "popstate", "resize", "blur"]) {
+  window.addEventListener(event, cancelWheel, { passive: true });
+}
 updateWheelPacing();
 
 export const pointer = {
@@ -93,8 +119,9 @@ let frameId = 0,
 function tick(now) {
   frameId = 0;
   if (document.hidden) return;
-  const y = scrollY,
-    dt = Math.min(0.08, Math.max(0.001, (now - previous) / 1000));
+  const dt = Math.min(0.08, Math.max(0.001, (now - previous) / 1000));
+  advanceWheel(dt);
+  const y = scrollY;
   const target = reduced.matches
     ? 0
     : Math.min(1, Math.abs(y - lastY) / dt / 930);
