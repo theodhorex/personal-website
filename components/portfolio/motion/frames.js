@@ -1,23 +1,5 @@
-import Lenis from "lenis";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-let multiTouch = false;
-export const scrollEngine = new Lenis({
-  autoRaf: false,
-  smoothWheel: !reduced.matches,
-  wheelMultiplier: 0.7,
-  lerp: 0.075,
-  syncTouch: !reduced.matches,
-  touchMultiplier: 0.9,
-  syncTouchLerp: 0.09,
-  touchInertiaExponent: 1.35,
-  virtualScroll({ event }) {
-    if (!event.touches) return true;
-    // Leave pinch and zoomed-page panning to the browser until the next gesture.
-    if (event.type === "touchstart") multiTouch = event.touches.length > 1;
-    return !multiTouch && !(window.visualViewport?.scale > 1);
-  },
-  anchors: false,
-});
+
 export const pointer = {
   x: innerWidth / 2,
   y: innerHeight / 2,
@@ -60,7 +42,6 @@ let frameId = 0,
 function tick(now) {
   frameId = 0;
   if (document.hidden) return;
-  scrollEngine.raf(now);
   const y = scrollY,
     dt = Math.min(0.08, Math.max(0.001, (now - previous) / 1000));
   const target = reduced.matches
@@ -93,12 +74,5 @@ document.addEventListener("visibilitychange", () => {
   } else {
     previous = performance.now();
     startFrames();
-  }
-});
-reduced.addEventListener("change", () => {
-  scrollEngine.options.smoothWheel = !reduced.matches;
-  scrollEngine.options.syncTouch = !reduced.matches;
-  if (reduced.matches && scrollEngine.isScrolling === "smooth") {
-    scrollEngine.reset();
   }
 });

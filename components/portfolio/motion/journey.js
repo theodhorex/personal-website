@@ -508,7 +508,13 @@ function initTunnel() {
     lastTheme = theme;
     lastReduced = motionOff;
     lastTwinkle = now;
-    const screen = motionOff ? 1 : offset / height;
+    const stickyTravel = Math.max(1, length - height);
+    // Fit the seven units of pinned animation into the available scroll distance.
+    const screen = motionOff
+      ? 1
+      : Math.min(0, offset) / height +
+        clamp(offset / stickyTravel) * 7 +
+        Math.max(0, offset - stickyTravel) / height;
     const growth = ramp(screen, -0.5 + 120 / height, 0.5 + 120 / height);
     const shrink = ramp(screen, 6.5 - 120 / height, 7.5 - 120 / height);
     const expansion = growth * (1 - shrink);

@@ -1,9 +1,13 @@
-import { onFrame, reduced, scrollEngine } from "./frames.js";
+import { onFrame, reduced } from "./frames.js";
 import { wipe } from "./feedback.js";
 
 const find = (selector) => document.querySelector(selector);
 const focusWithoutScroll = (node) => node?.focus({ preventScroll: true });
 const projectHash = (project) => "#work/" + project.slug;
+
+function setScrollLocked(locked) {
+  document.documentElement.classList.toggle("scroll-locked", locked);
+}
 
 function bindTheme() {
   const button = find("#theme");
@@ -66,8 +70,7 @@ function bindMenu() {
     background.forEach((node) => {
       node.inert = open;
     });
-    if (open) scrollEngine.stop();
-    else if (!find("#project").open) scrollEngine.start();
+    setScrollLocked(open || find("#project").open);
     if (restoreFocus) focusWithoutScroll(toggle);
   }
 
@@ -151,7 +154,7 @@ function bindNavigation(projects, closeMenu) {
   function scrollSection(hash, immediate) {
     const section = document.getElementById((hash || "#home").slice(1));
     if (!section) return;
-    scrollEngine.scrollTo(section, { immediate, duration: 0.85, force: true });
+    section.scrollIntoView({ behavior: immediate ? "instant" : "smooth" });
   }
 
   function syncRoute(initial = false) {
@@ -174,7 +177,7 @@ function bindNavigation(projects, closeMenu) {
           opener ||= document.querySelector('.project-card[href="' + hash + '"]');
         }
       }
-      scrollEngine.stop();
+      setScrollLocked(true);
       const show = () => {
         if (location.hash === hash) render(index);
       };
@@ -187,11 +190,11 @@ function bindNavigation(projects, closeMenu) {
       if (location.hash !== hash) return;
       if (dialog.open) dialog.close();
       document.title = originalTitle;
-      scrollEngine.start();
+      setScrollLocked(false);
       const returnToOpener =
         priorWasProject && hash === baseHash && baseY !== null && !sectionRequested;
       if (returnToOpener) {
-        scrollEngine.scrollTo(baseY, { immediate: true, force: true });
+        window.scrollTo({ top: baseY, behavior: "instant" });
       } else {
         scrollSection(hash, initial || reduced.matches || priorWasProject);
       }
@@ -377,7 +380,7 @@ function bindStatus() {
       0,
       Math.min(1, ((clientY - box.top) / box.height - 0.07) / 0.86),
     );
-    scrollEngine.scrollTo(ratio * range(), { immediate: true });
+    window.scrollTo({ top: ratio * range(), behavior: "instant" });
   }
   meter.setAttribute("aria-orientation", "vertical");
   meter.addEventListener("pointerdown", (event) => {
@@ -405,9 +408,7 @@ function bindStatus() {
     };
     if (!(event.key in destinations)) return;
     event.preventDefault();
-    scrollEngine.scrollTo(Math.max(0, Math.min(max, destinations[event.key])), {
-      immediate: true,
-    });
+    window.scrollTo({ top: destinations[event.key], behavior: "instant" });
   });
 }
 

@@ -55,18 +55,8 @@ body {
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
 }
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-stopped {
+html.scroll-locked {
   overflow: clip;
-}
-.lenis [data-lenis-prevent] {
-  overscroll-behavior: contain;
 }
 a {
   color: inherit;
@@ -492,7 +482,7 @@ button[hidden],
 }
 .journey {
   position: relative;
-  height: 800svh;
+  height: 600svh;
 }
 .journey-pin {
   height: 100svh;

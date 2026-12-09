@@ -135,7 +135,7 @@ export default function Home() {
         <span className="coordinates" aria-hidden="true">0000 X 0000 Y</span>
       </div>
       <div className="scroll-meter" role="slider" aria-label="Page position" aria-orientation="vertical" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} tabIndex={0}><i /></div>
-      <dialog id="project" aria-label="Project details" data-lenis-prevent>
+      <dialog id="project" aria-label="Project details">
         <div className="dialog-inner">
           <div className="dialog-bar"><button className="close hit" type="button">← Back</button></div>
           {projects.map((project) => (
