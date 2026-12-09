@@ -1,7 +1,13 @@
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 const wheelScale = 0.9;
-let wheelRemainder = 0;
+const wheelNotchMin = 40;
+const root = document.documentElement;
+let wheelTarget = null;
+
+function cancelWheel() {
+  wheelTarget = null;
+}
 
 function paceWheel(event) {
   const mode = event.deltaMode;
@@ -13,28 +19,36 @@ function paceWheel(event) {
     event.metaKey ||
     event.shiftKey ||
     mode !== WheelEvent.DOM_DELTA_PIXEL ||
+    Math.abs(deltaY) < wheelNotchMin ||
     Math.abs(deltaY) <= Math.abs(deltaX) ||
-    document.documentElement.classList.contains("scroll-locked")
+    root.classList.contains("scroll-locked")
   ) {
-    wheelRemainder = 0;
+    cancelWheel();
     return;
   }
 
   event.preventDefault();
-  // Retain fractions from high-resolution wheels and trackpads.
-  const distance = deltaY * wheelScale + wheelRemainder;
-  const pixels = Math.trunc(distance);
-  wheelRemainder = distance - pixels;
-  if (pixels) window.scrollBy({ top: pixels, behavior: "instant" });
+  const y = scrollY;
+  const pending = wheelTarget ?? y;
+  const start = deltaY * (pending - y) < 0 ? y : pending;
+  const max = Math.max(0, root.scrollHeight - innerHeight);
+  wheelTarget = Math.max(0, Math.min(max, start + deltaY * wheelScale));
+  window.scrollTo({ top: wheelTarget, behavior: "smooth" });
 }
 
 function updateWheelPacing() {
-  wheelRemainder = 0;
+  if (reduced.matches && wheelTarget !== null) {
+    window.scrollTo({ top: scrollY, behavior: "instant" });
+  }
+  cancelWheel();
   if (reduced.matches) window.removeEventListener("wheel", paceWheel);
   else window.addEventListener("wheel", paceWheel, { passive: false });
 }
 
 reduced.addEventListener("change", updateWheelPacing);
+document.addEventListener("scrollend", cancelWheel);
+window.addEventListener("pointerdown", cancelWheel, { passive: true });
+window.addEventListener("keydown", cancelWheel, { passive: true });
 updateWheelPacing();
 
 export const pointer = {
@@ -106,6 +120,7 @@ export function startFrames() {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     center();
+    cancelWheel();
     cancelAnimationFrame(frameId);
     frameId = 0;
   } else {
